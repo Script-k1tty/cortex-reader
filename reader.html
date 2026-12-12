@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+<meta name="mrbd-web-app-capable" content="yes">
+<meta name="theme-color" content="#000000">
+<meta name="description" content="Read a short note one card at a time. A free Cortex web reader with directional controls designed for Meta Ray-Ban Display.">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Cortex Reader</title>
+<link rel="icon" href="icon.png">
+<style>
+:root{--mint:#89ffe1;--fg:#fff;color-scheme:dark;background:#000;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif}
+*{box-sizing:border-box}html,body{height:100%;width:100%;margin:0;overflow:hidden}body{display:grid;place-items:center;background:#030707}#root{width:min(600px,100vw,100dvh);aspect-ratio:1;container-type:size;background:#000;color:var(--fg);position:relative}
+main{position:absolute;inset:0;display:grid;grid-template-rows:11% 1fr 16%;padding:6cqw;gap:3cqw}
+header,.brand,nav,.stack{display:flex;gap:2.4cqw;align-items:center}header{justify-content:space-between;letter-spacing:-.025em;font-size:4.55cqw;font-weight:650}.brand{gap:1.4cqw}.brand svg{width:6.8cqw;height:6.8cqw}
+#counter{font-variant-numeric:tabular-nums;color:var(--mint);white-space:nowrap}
+section{min-width:0;align-self:stretch;display:flex;flex-direction:column;justify-content:center;gap:3cqw}
+#topic{color:var(--mint);font-size:4.55cqw;font-weight:600;line-height:1.12}
+#words{margin:0;font-size:6.5cqw;line-height:1.12;letter-spacing:-.024em;overflow-wrap:anywhere;font-weight:550;white-space:pre-line}
+.meter{display:flex;gap:1.4cqw;height:.85cqw;width:100%;margin-top:1cqw}.meter i{flex:1;background:#536763;border-radius:1cqw}.meter .on{background:var(--mint)}
+button,textarea{font:inherit;border-radius:4cqw;color:inherit;background:#172321;border:0}
+button{font-size:4.85cqw;font-weight:600;letter-spacing:-.024em;cursor:pointer;min-height:12cqw;flex:1;padding:0 .8cqw}
+button:focus,textarea:focus{outline:.75cqw solid white;outline-offset:.7cqw}button:focus{background:var(--mint);color:#001810}button:disabled{color:#97aaa8;background:#111716}button:active{background:white;color:black}
+#library{justify-content:center;gap:3cqw;grid-row:2/4}#library button{flex:none;text-align:left;padding-left:4cqw}
+#editor{grid-row:2/4;justify-content:space-between;gap:2.5cqw}
+label{font-size:4.9cqw;color:var(--mint);font-weight:600}
+textarea{resize:none;width:100%;padding:2.8cqw;font-size:5.25cqw;line-height:1.2;flex:1;min-height:0;caret-color:var(--mint)}textarea::placeholder{color:#d8e1de}
+#hint{font-size:4.05cqw;line-height:1.19;color:#e0eeeb;margin:0}
+[hidden]{display:none!important}button:focus-visible{outline-color:white}
+@media (min-width:760px) and (min-height:670px){#root{border-radius:30px;box-shadow:0 0 0 1px #23433c,0 30px 130px #0d403640}}
+</style></head>
+<body><div id="root"><main>
+<header><span class="brand"><svg aria-hidden="true" viewBox="0 0 1024 1024"><g fill="none" stroke-linecap="round" stroke-width="95"><path stroke="#89ffe1" d="M739 282 A323 323 0 1 0 739 742"/><path stroke="#fff" d="M613 396 A154 154 0 1 0 613 628"/></g><circle cx="773" cy="512" r="61" fill="#89ffe1"/></svg>Cortex</span><span id="counter"></span></header>
+<section id="card" aria-live="polite" aria-atomic="true"><div id="topic">Night sky</div><p id="words">Look north and find the Big Dipper.</p><div class="meter" id="meter" aria-hidden="true"></div></section>
+<nav id="actions" aria-label="Card controls"><button id="menu">Notes</button><button id="prev" disabled>Prev</button><button id="next" autofocus>Next</button></nav>
+<section id="library" hidden aria-label="Choose a note"><button data-index="0">Night sky</button><button data-index="1">Before a talk</button><button data-index="2">Coffee break</button><button id="custom">Write a note</button><button id="resume">Resume reading</button></section>
+<section id="editor" hidden><label for="note">Your note</label><textarea autocomplete="off" spellcheck="false" autocorrect="off" id="note" maxlength="800" placeholder="Enter short lines to read"></textarea>
+<p id="hint">Use non-sensitive text. Stays on this page until you clear it or reload.</p>
+<div class="stack"><button id="cancel">Cancel</button><button id="erase">Clear</button><button id="read">Read</button></div></section>
+</main></div>
+<script>
+'use strict';
+const id=s=>document.getElementById(s),cards=[
+['Night sky',['Look north and find the Big Dipper.','Find the two stars on the bowl’s outer edge.','Trace a line from the lower star through the upper one.','Go about five times the gap between the stars.','The star you find near that point is Polaris.']],
+['Before a talk',['What should your audience remember?','Open with a question they already have.','Give one concrete example.','Pause before the main point.','Finish with one clear next step.']],
+['Coffee break',['Put your mug and filter in place.','Rinse the filter and empty the mug.','Add ground coffee to the filter.','Pour a little hot water to wet the grounds.','Wait 30 seconds, then pour slowly in circles.']]];
+let deck=cards[0],page=0,mode='card',savedNote='';
+const focus=e=>e.focus({preventScroll:true});
+function panel(name){mode=name;for(const a of ['card','library','editor'])id(a).hidden=a!==name;id('actions').hidden=name!=='card'}
+function render(target='next'){
+ panel('card');const [name,list]=deck;id('topic').textContent=name;id('counter').textContent=(page+1)+' / '+list.length;
+ id('words').textContent=list[page];id('prev').disabled=page===0;id('next').textContent=page===list.length-1?'Restart':'Next';
+ id('meter').replaceChildren();const n=Math.min(16,list.length);
+ for(let i=0;i<n;i++){const bar=document.createElement('i');if(i<Math.ceil(n*(page+1)/list.length))bar.className='on';id('meter').append(bar)}
+ focus(id(target).disabled?id('next'):id(target));
+}
+function library(){
+ panel('library');id('counter').textContent='Notes';id('custom').textContent=savedNote?'Edit your note':'Write a note';focus(cards.includes(deck)?id('library').children[cards.indexOf(deck)]:id('custom'));
+}
+function editor(){
+ panel('editor');id('note').value=savedNote;id('counter').textContent='Edit';id('hint').textContent='Use non-sensitive text. Stays on this page until you clear it or reload.';focus(id('note'))
+}
+function chunks(text){
+ let groups=[];const units=typeof Intl.Segmenter==='function'?new Intl.Segmenter(undefined,{granularity:'grapheme'}):null;
+ for(const line of text.split(/\r?\n/)){
+  let part='',size=0;
+  const span=units?Array.from(units.segment(line.trim()),e=>e.segment):Array.from(line.trim());
+  let offset=0;
+  while(offset<span.length){
+    let end=offset,space=-1;size=0;
+    while(end<span.length){const c=span[end],cost=/^[\x00-\xff]$/.test(c)?1:2;if(size+cost>36)break;size+=cost;if(/\s/.test(c))space=end;end++}
+    if(end<span.length&&space>offset+6)end=space;
+    part=span.slice(offset,end).join('').trim();if(part)groups.push(part);
+    offset=end;while(offset<span.length&&/\s/.test(span[offset]))offset++;
+  }
+ }return groups
+}
+id('menu').onclick=library;id('resume').onclick=()=>render('menu');
+for(const btn of document.querySelectorAll('[data-index]'))btn.onclick=()=>{deck=cards[+btn.dataset.index];page=0;render()};
+id('next').onclick=()=>{page=(page+1)%deck[1].length;render()};
+id('prev').onclick=()=>{page=Math.max(0,page-1);render('prev')};
+id('custom').onclick=editor;id('cancel').onclick=()=>{id('note').value='';library();focus(id('custom'))};
+id('erase').onclick=()=>{savedNote='';id('note').value='';if(!cards.includes(deck)){deck=cards[0];page=0;id('words').textContent=''}id('hint').textContent='Note cleared. Enter new text or choose Cancel.';focus(id('note'))};
+id('read').onclick=()=>{const text=id('note').value.trim();const phrases=chunks(text);if(!phrases.length){id('hint').textContent='Enter a few words first.';focus(id('note'));return}savedNote=text;deck=['Your note',phrases];page=0;id('note').value='';render()};
+document.addEventListener('keydown',e=>{
+ const key=e.key;const a=document.activeElement;
+ if(key==='Escape'&&mode!=='card'){e.preventDefault();if(mode==='editor')id('cancel').click();else render('menu');return}
+ if(e.altKey||e.ctrlKey||e.metaKey)return;
+ if(a===id('note')){if(key==='ArrowDown'&&a.selectionEnd===a.value.length){e.preventDefault();focus(id('read'))}return}
+ if(key==='Enter'&&a.tagName==='BUTTON'){e.preventDefault();if(!e.repeat)a.click();return}
+ if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(key))return;
+ e.preventDefault();const controls=Array.from(document.querySelectorAll('button:not(:disabled),textarea')).filter(el=>!el.closest('[hidden]'));
+ if(mode==='editor'&&key==='ArrowUp'){focus(id('note'));return}
+ const step=key==='ArrowUp'||key==='ArrowLeft'?-1:1;
+ focus(controls[(controls.indexOf(a)+step+controls.length)%controls.length]);
+});
+render()
+</script></body></html>

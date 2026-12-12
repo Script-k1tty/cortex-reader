@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Read text from a PDF or photo locally. Find a passage, personalize your display and prepare an excerpt for your chosen AI.">
+<meta name="theme-color" content="#081011"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; font-src 'self'; connect-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Cortex | Document reader</title><link rel="icon" href="icon.png"><link rel="stylesheet" href="studio.css">
+</head><body>
+<header><a class="brand" href="./"><img src="icon.png" width="40" height="40" alt="">Cortex</a><nav><a href="reader.html">Glasses reader</a><a href="./#glasses">Setup</a></nav></header>
+<main><div class="heading"><div><p class="flag">Document reader</p><h1>Bring your own text.</h1></div><p class="side">Text stays in this browser. Choose exactly what you copy to an AI assistant.</p></div>
+<div class="columns">
+<section class="source" aria-label="Document">
+<div class="line"><h2>Source</h2><button id="reset" class="plain">Clear</button></div>
+<div class="row files"><button id="pick">Open file</button><button id="scan">Read photo</button></div>
+<input hidden type="file" id="file" accept=".txt,.md,.json,.pdf,text/plain,application/pdf,text/markdown,application/json"><input hidden type="file" id="photo" accept="image/jpeg,image/png,image/webp">
+<p class="help">Text PDFs up to 25 pages, TXT, Markdown or JSON. Use a clear photo of printed English for text recognition. Check the result against your original.</p>
+<div class="row samples"><span>Try a sample</span><button class="plain" id="pdfDemo">PDF</button><button class="plain" id="photoDemo">Photo</button></div><div class="line"><label for="source" id="filename">Sample note</label><span id="length"></span></div>
+<textarea rows="7" id="source" aria-label="Source text" spellcheck="false" autocomplete="off" placeholder="Paste text or open a file above."></textarea>
+<p role="status" id="status"></p><button class="plain" id="cancel" hidden>Cancel import</button>
+<div class="row"><button id="save">Save place</button><button id="restore" disabled>Resume</button><button class="plain" id="forget" disabled>Forget</button></div>
+<p class="help" id="saved">Save keeps a copy of this text, your search and position on this browser. Forget removes that copy.</p>
+</section>
+<div class="right">
+<section class="viewer" aria-label="Reading cards">
+<div class="line"><span class="flag" id="line">Line 1</span><span id="count"></span></div>
+<div id="phrase" aria-live="polite"></div><progress id="progress" value="1" max="3"></progress>
+<div class="line"><div class="row"><button id="prev">Prev</button><button class="primary" id="next">Next</button></div><div class="row" aria-label="Display preferences"><button id="size" aria-label="Change text size" title="Text size">Aa</button><button id="tone" aria-label="Change text color" title="Text color">Tint</button></div></div>
+</section>
+<div class="search"><label for="query">Search this source</label><input type="search" id="query" placeholder="Find a word or phrase" autocomplete="off"><p id="matches" class="help" role="status"></p></div>
+<section class="ask"><h2>Ask your AI</h2><p class="help">Choose a passage, review the prompt, then copy it into your assistant. Only what you paste goes to that service. Its terms and charges may apply.</p>
+<label for="assistant">Assistant</label><select id="assistant"><option>ChatGPT</option><option>Claude</option><option>Gemini</option><option>My own assistant</option></select>
+<label for="question">Question</label><input id="question" maxlength="450" autocomplete="off" value="What is the main point of this passage?">
+<label for="prompt">Exact text to copy</label><textarea rows="5" id="prompt" readonly></textarea>
+<div class="row"><button id="copy" class="primary">Copy prompt</button><a id="provider" target="_blank" rel="noopener noreferrer" href="https://chatgpt.com/">Open ChatGPT</a></div><p class="help" role="status" id="copied"></p></section>
+</div>
+</div><footer>Use only material you have permission to share. The browser reader does not sync with glasses. <a href="lib/notices.txt">Software notices</a></footer>
+</main><script src="studio.js"></script></body></html>

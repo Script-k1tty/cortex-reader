@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<meta name="description" content="Open a PDF or photo in Cortex and try the free web reader for Meta Ray-Ban Display. Explore Neural Band navigation and watch the separate iPhone simulator demo.">
+<meta property="og:title" content="Cortex for Meta Ray-Ban Display"><meta property="og:description" content="Read text PDFs and photos locally, prepare a passage for your AI and try the glasses reader."><meta property="og:image" content="https://script-k1tty.github.io/cortex-reader/glasses.png"><meta property="og:url" content="https://script-k1tty.github.io/cortex-reader/"><meta name="referrer" content="no-referrer"><title>Cortex — A reading companion for Meta Ray-Ban Display</title>
+<link rel="icon" href="icon.png">
+<style>
+@font-face{font-family:DM;src:url('bold.ttf') format('truetype');font-weight:700;font-display:swap}
+@font-face{font-family:DM;src:url('regular.ttf') format('truetype');font-weight:400;font-display:swap}
+:root{--mint:#8bf5dd;--ice:#e4fffa;--fog:#b0bcbb;--line:#26302f;--mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace;--wrap:min(88vw,1450px);scroll-behavior:smooth;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:#000;color:#f2f6f5;margin:0;font:1rem/1.55 DM,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button,a{color:inherit;font:inherit;text-decoration:none;touch-action:manipulation}
+button{border:0;background:none;cursor:pointer;padding:0}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--mint);outline-offset:6px}
+svg,img,video{display:block}
+::selection{background:#85fce2;color:#091a18}
+.skip{position:fixed;top:-100px;z-index:10;padding:10px;background:#000}.skip:focus{top:15px;left:15px}
+.wrap{width:var(--wrap);margin:auto}
+.logo{display:inline-flex;align-items:center;gap:.58rem;font-size:1.67rem;line-height:1;font-weight:700;letter-spacing:-.064em}
+.logo svg{width:1.43em;height:1.43em;margin-left:-.17em}
+.top{position:absolute;inset:0 0 auto;z-index:3}
+.nav{min-height:94px;display:flex;align-items:center;justify-content:space-between;gap:34px}
+.links{display:flex;align-items:center;gap:clamp(20px,3vw,48px);margin-left:auto;color:#d1d9d8;font-size:.96rem}
+.links a:hover,footer a:hover{color:var(--mint)}
+.cta,.play{display:inline-flex;align-items:center;justify-content:center;gap:.65em;font-weight:700;font-size:1rem;border-radius:60px;padding:0 1.75rem;min-height:56px;transition:color .22s,background .22s,box-shadow .22s,transform .22s}
+.cta{color:#061815;background:var(--mint)}
+.cta:hover{background:#cafdf3;transform:translateY(-2px);box-shadow:0 0 34px #2ae9be36}
+.nav .cta{font-size:.93rem;min-height:42px;padding:0 1.38rem;background:#ffffff08;border:1px solid #ffffff55;color:white}
+.nav .cta:hover{color:#000;background:#fff}
+.hero{position:relative;display:grid;isolation:isolate;align-items:center;overflow:hidden;min-height:clamp(700px,94svh,1000px);padding:130px 0 110px}
+.render{position:absolute;z-index:-1;right:-4%;top:50%;width:71%;margin:0;transform:translateY(-50%);pointer-events:none;mask-image:linear-gradient(to right,transparent 1%,#0003 14%,#000 29%);-webkit-mask-image:linear-gradient(to right,transparent 1%,#0003 14%,#000 29%)}
+.render img{width:100%;height:auto;mask-image:linear-gradient(0deg,transparent,#000 14%,#000 88%,transparent);-webkit-mask-image:linear-gradient(0deg,transparent,#000 14%,#000 88%,transparent)}
+.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,black 1%,#000a 28%,transparent 56%);z-index:-1;pointer-events:none}
+.hero .inner{position:relative;z-index:1}
+.eyebrow{display:flex;align-items:center;gap:12px;font: .83rem/1.45 var(--mono);letter-spacing:.105em;text-transform:uppercase;color:var(--mint)}
+.eyebrow:before{content:"";width:29px;height:1px;background:currentColor}
+h1,h2,h3,p,figure{margin:0}
+h1{font-size:clamp(5.2rem,8.6vw,9.8rem);line-height:.94;letter-spacing:-.072em;font-weight:700;margin:.26em 0 .27em -.053em}
+h1 span{color:var(--mint);background:linear-gradient(116deg,#edffff 0%,#a3f8e5 44%,#55dfc5 96%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.intro{max-width:24em;font-size:clamp(1.12rem,1.38vw,1.45rem);letter-spacing:-.022em;line-height:1.53;color:#c1c9c9}
+.intro strong{color:#f8fbfb;font-weight:400}
+.actions{display:flex;align-items:center;gap:1.1rem;flex-wrap:wrap;margin-top:2.1rem}
+.play{color:#f0f8f8;padding:0 .55rem;font-weight:400}
+.play svg{width:1.92em;height:1.92em;flex:none}
+.play:hover{color:var(--mint)}
+.credit{position:absolute;inset:auto 0 25px;display:flex;justify-content:space-between;color:#97a9a9;font: .8rem/1.4 var(--mono);letter-spacing:.025em}
+.credit span:last-child{color:#819493}
+section{scroll-margin-top:0}
+.demo{border-block:1px solid var(--line);background:#071010;position:relative;overflow:hidden}
+.demo:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 44% 78% at 73% 49%,#14534c7a,transparent 97%);pointer-events:none}
+.pair{display:grid;grid-template-columns:1.04fr .96fr;gap:6%;align-items:center;position:relative;padding:clamp(76px,7.3vw,144px) 0}
+h2{font-size:clamp(2.9rem,5.2vw,5.8rem);line-height:1;letter-spacing:-.068em;margin:.4em 0 .45em;font-weight:700}
+.deck{font-size:clamp(1.08rem,1.35vw,1.38rem);letter-spacing:-.02em;color:var(--fog);max-width:28em}
+.chapters{margin-top:2rem;max-width:36rem}
+.chapter{border-top:1px solid #33413f;display:grid;grid-template-columns:56px 1fr;gap:14px;text-align:left;width:100%;padding:1.05rem 0;align-items:baseline}
+.time{font:.9rem var(--mono);color:var(--fog)}
+.chapter b{font-size:1.25rem;letter-spacing:-.025em;font-weight:400}
+.chapter small{font:1rem/1.5 DM,Arial,sans-serif;color:#b4c1c0;display:block;margin-top:.29rem}
+.chapter:last-child{border-bottom:1px solid #33413f}
+.chapter:hover b,.chapter[aria-current=true] b,.chapter[aria-current=true] .time{color:var(--mint)}
+.caption{display:block;font-size:.9rem;line-height:1.6;color:#9eacac;margin-top:1.3rem;max-width:35rem}
+.player{justify-self:center;width:clamp(260px,24vw,335px);position:relative}
+.frame{position:relative;border-radius:34px;padding:7px;border:1px solid #69928e;background:linear-gradient(138deg,#334444,#080d0e 32%,#010404 69%,#21413b);box-shadow:0 32px 76px #000a,0 0 0 4px #0005}
+video{width:100%;aspect-ratio:1206 / 2622;border-radius:27px;background:#071112;object-fit:contain}
+.start{position:absolute;inset:0;display:grid;place-items:center;background:#00101335;border-radius:34px}
+.start svg{width:66px;height:66px;background:var(--mint);color:#0a1715;border-radius:50%;padding:21px;box-shadow:0 8px 35px #0008;transition:transform .2s}.start:hover svg{transform:scale(1.05)}
+[hidden]{display:none!important}.player figcaption{font: .79rem/1.55 var(--mono);text-align:center;color:#9cbbba;margin:1.6rem 0 0;letter-spacing:.07em}
+.reader{background:#e4f3ef;color:#0a201c}
+.reader .eyebrow{color:#195c51}.reader .deck{color:#385650}
+.reader .pair{grid-template-columns:.84fr 1.16fr;gap:9%}
+.practice{background:#08100f;border-radius:28px;color:white;min-height:365px;display:flex;flex-direction:column;padding:clamp(21px,3.2vw,50px);box-shadow:0 14px 60px #204f4030}
+.practice .meter{font:.84rem var(--mono);text-transform:uppercase;letter-spacing:.09em;color:var(--mint);display:flex;justify-content:space-between;gap:10px}
+#phrase{font:400 clamp(1.55rem,2.32vw,2.6rem)/1.26 DM,Arial,sans-serif;letter-spacing:-.037em;margin:auto 0;padding:1.45em 0;min-height:6.9em}
+.progress{display:flex;gap:5px}.progress i{height:3px;border-radius:20px;background:#30413d;flex:1}.progress i.on{background:var(--mint)}
+.cardNav{margin-top:1.7rem;display:flex;gap:12px;align-items:center}
+.cardNav button{font-weight:700;border:1px solid #62716e;padding:.65rem 1.38rem;min-width:6.2em;border-radius:50px}
+.cardNav button:hover{border-color:white}.cardNav button:disabled{opacity:.4;cursor:default}
+.cardNav button:last-child{background:var(--mint);color:#081619;border-color:transparent}
+.cardNav button:last-child:hover{background:white}
+.mini{font:.91rem/1.5 DM,Arial,sans-serif;color:#426259;margin-top:1.1rem}
+.questions{padding:clamp(75px,8vw,150px) 0}
+.questions .wrap{display:grid;grid-template-columns:35% 58%;justify-content:space-between;align-items:start}
+.questions h2{margin-top:0}
+details{border-top:1px solid #34413f}details:last-of-type{border-bottom:1px solid #34413f}
+summary{cursor:pointer;list-style:none;display:flex;gap:24px;align-items:center;justify-content:space-between;padding:1.36rem 0;font-size:clamp(1.15rem,1.46vw,1.6rem);letter-spacing:-.02em}
+summary::-webkit-details-marker{display:none}
+summary:after{content:'+';font-size:1.45em;line-height:1;font-weight:400;color:var(--mint)}
+details[open] summary:after{content:'−'}
+details p{padding:0 5% 1.55rem 0;color:#bac5c3;line-height:1.67;max-width:43rem;font-size:1.065rem}
+details a{color:var(--mint);text-decoration:underline}
+.end{position:relative;overflow:hidden;text-align:center;padding:clamp(64px,8vw,130px) 5%;background:radial-gradient(ellipse at 50% 135%,#147463 0%,#092c29 43%,#051512 83%);border-block:1px solid #1d3431}
+.end h2{margin:0 auto .33em;max-width:14em;text-wrap:balance}
+.end p{margin:0 auto 2rem;max-width:30em;color:#bad0cc;font-size:1.14rem}
+footer .wrap{padding:2.8rem 0;display:flex;align-items:center;justify-content:space-between;gap:24px}
+footer p{font-size:.91rem;color:#9facab}
+footer .logo{font-size:1.32rem}
+footer .back{font-size:.95rem;white-space:nowrap}
+@media(min-width:1830px){.render{width:1260px;right:calc(50% - 990px)}}
+@media(max-width:1100px){.intro{max-width:39vw}.render{right:-7%;width:73%}.actions{gap:12px}.hero{min-height:clamp(650px,86svh,810px)}.cta{padding:0 1.45rem}.questions .wrap{grid-template-columns:34% 61%}}
+@media(max-width:820px){
+:root{--wrap:min(89vw,650px)}
+.nav{min-height:74px;gap:10px}.links{display:none}.logo{font-size:1.48rem}.nav .cta{font-size:.89rem;min-height:39px;padding:0 1.05rem}
+.hero{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;min-height:unset;padding:114px 0 26px}
+.render{position:relative;order:2;transform:none;width:105%;right:auto;align-self:center;margin:0 auto 0;mask-image:none;-webkit-mask-image:none}
+.hero .inner{order:1}.credit{order:3;position:relative;inset:auto;gap:14px;font-size:.76rem;flex-wrap:wrap}
+h1{font-size:clamp(4.2rem,12.3vw,6.9rem);margin:.28em 0 .31em -.045em}
+.intro{max-width:26em;font-size:1.12rem}.actions{margin-top:1.5rem;gap:.85rem}
+.play,.cta{font-size:.98rem;min-height:51px}
+.pair,.reader .pair,.questions .wrap{grid-template-columns:minmax(0,1fr);gap:42px}.pair,.questions{padding:68px 0}
+.questions .wrap{gap:13px}.player{width:min(77vw,296px)}
+.demo:before{background:radial-gradient(ellipse 70% 45% at 50% 77%,#12584c89,transparent)}
+.practice{min-height:320px}.chapters{max-width:none}footer .wrap{align-items:flex-start;flex-direction:column;gap:16px}
+.eyebrow{font-size:.78rem}.intro{max-width:29em}.end p{font-size:1.07rem}
+}
+@media(max-width:460px){
+.actions{gap:.4rem;justify-content:space-between}.cta{padding:0 1.17rem}.play{padding:0 .14rem}.play svg{width:1.62em;height:1.62em}.intro{font-size:1.06rem}
+h1{font-size:clamp(3.55rem,15.55vw,4.5rem)}.render{margin:.8rem auto}.hero{padding-top:106px}
+.credit{font-size:.75rem;gap:.4rem}.credit span:last-child{margin-left:auto}
+.cardNav{margin-top:1.15rem}.practice{min-height:290px;border-radius:19px}.practice .meter{font-size:.76rem}.chapter{gap:8px;grid-template-columns:48px 1fr}.chapter b{font-size:1.14rem}.time{font-size:.81rem}
+.cardNav button{min-width:0;flex:1;padding:.65rem .8rem}.end h2,h2{font-size:clamp(2.4rem,11.1vw,3.1rem)}
+}
+@media(max-width:350px){.cta,.play{font-size:.9rem}.cta{padding:0 1rem}.nav .cta{font-size:.85rem}.credit{font-size:.75rem}.credit span:last-child{margin-left:0}}
+@media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*{transition:none!important}}
+
+.jump{text-decoration:underline;text-underline-offset:5px;color:var(--mint);font-size:.93rem}
+.open{background:#102d29;color:white;margin-top:1.7rem}.open:hover{color:#102d29}
+.glasses{background:radial-gradient(ellipse 57% 100% at 74% 50%,#11312d,#040b0b);border-bottom:1px solid var(--line)}
+.glasses .pair{grid-template-columns:1.27fr .73fr;gap:8%}
+.glasses h2{max-width:12em;text-wrap:balance}.glasses .deck{max-width:35em}
+.glasses p{margin:0 0 1rem}.glasses ol{padding:0 0 0 1.3rem;max-width:40em;color:#d4e2df;font-size:1.04rem;line-height:1.62}.glasses li{padding-left:.35rem;margin:.49rem 0}.glasses li::marker{color:var(--mint)}
+.glasses figcaption{text-align:center;font-size:.94rem;color:var(--fog);margin-top:1.2rem}
+.glasses figure{justify-self:center}.glasses figure img{width:min(100%,248px);margin:auto;border-radius:1.2rem;height:auto}
+.glasses .copy{font-size:1rem;color:#eafffa;text-decoration:underline;text-underline-offset:.27rem;padding:1rem .5rem}
+.glasses .actions{margin:.8rem 0;gap:1rem}.glasses .target{overflow-wrap:anywhere;color:#a2f6e3;font-size:.99rem;user-select:all}
+.glasses .caption{margin-top:1.2rem;margin-bottom:0}.setup{color:var(--mint);text-underline-offset:4px}
+@media(max-width:820px){.glasses .pair{grid-template-columns:minmax(0,1fr);gap:32px}.glasses .actions{gap:.65rem}.glasses figure img{max-width:196px}.glasses .copy{padding:.7rem .2rem;font-size:.95rem}}
+@media(max-width:390px){.glasses .cta,.glasses .copy{font-size:.9rem}}
+@media(min-width:821px) and (max-width:1050px){h1{font-size:8.8vw}}
+</style></head>
+<body id="top">
+<a class="skip" href="#content">Skip to content</a>
+<header class="top"><nav aria-label="Main" class="wrap nav"><a href="#top" class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" aria-hidden="true">
+<rect aria-hidden="true" fill="#091418"/>
+<g fill="none" stroke-linecap="round" stroke-width="85">
+<path stroke="#6BF1CA" d="M739 282 A323 323 0 1 0 739 742"/>
+<path stroke="#DFFDF1" d="M613 396 A154 154 0 1 0 613 628"/>
+</g><circle cx="773" cy="512" r="58" fill="#6BF1CA"/></svg>
+Cortex</a><div class="links"><a href="studio.html">Documents</a><a href="#demo">Demo</a><a href="#glasses">Neural Band</a><a href="#faq">FAQ</a></div><a class="cta" href="https://tally.so/r/J1AbWK" target="_blank" rel="noopener noreferrer">Join the waitlist</a></nav></header>
+<main id="content">
+<section class="hero" aria-labelledby="main-title">
+<div class="render"><img src="glasses.png" alt="Concept illustration of smart glasses with teal light reflecting across the lenses" width="1536" height="1024" fetchpriority="high"></div>
+<div class="wrap inner">
+<p class="eyebrow">For Meta Ray-Ban Display</p>
+<h1 id="main-title">Your text,<br><span>at a glance.</span></h1>
+<p class="intro">Turn a PDF or photo into reading cards. Pick a passage for your AI, or try the <strong>Meta Neural Band</strong> controls in the glasses preview.</p>
+<div class="actions"><a href="studio.html" class="cta">Open reader</a><a href="#demo" id="watch" class="play"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14.7" fill="none" stroke="currentColor"/><path d="M13 10.5 22 16l-9 5.5Z" fill="currentColor"/></svg>Watch demo</a></div>
+</div>
+<div class="wrap credit"><span><a href="#glasses" class="jump">Add to glasses</a></span><span>Concept render</span></div>
+</section>
+<section id="demo" class="demo" aria-labelledby="demo-title"><div class="wrap pair">
+<div><div class="eyebrow">iPhone prototype · 22 seconds</div>
+<h2 id="demo-title">From a page<br>to your display.</h2>
+<p class="deck">Watch the iPhone prototype turn a line of text into a card on Meta’s simulated display.</p>
+<div class="chapters" aria-label="Video chapters">
+<button class="chapter" data-sec="0" aria-current="true"><span class="time">00:00</span><span><b>Keep your place</b><small>Watch the card change as the app moves through the sample text.</small></span></button>
+<button class="chapter" data-sec="7.8"><span class="time">00:08</span><span><b>Read one frame</b><small>The app finds a line in a prerecorded video and displays the recognized words.</small></span></button>
+<button class="chapter" data-sec="12"><span class="time">00:12</span><span><b>Reconnect</b><small>The simulated glasses disconnect, reconnect and show the document again.</small></span></button>
+</div>
+<p class="caption">Recorded in Apple’s iPhone Simulator with Meta’s MockDeviceKit. The test used local text recognition on sample text. Physical glasses and live AI responses still need testing.</p></div>
+<figure class="player" id="player"><div class="frame"><video playsinline muted preload="metadata" controls poster="still.png" aria-label="Silent recording of the iPhone simulator showing text on a simulated display" aria-describedby="demo-title" src="simulator.mp4"></video><button class="start" aria-label="Play simulator recording"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2 22 12 5 22Z" fill="currentColor"/></svg></button></div>
+<figcaption>iOS  /  SIMULATED DISPLAY</figcaption></figure>
+</div></section>
+<section id="reader" class="reader" aria-labelledby="reader-title"><div class="wrap pair">
+<div><div class="eyebrow">Try a sample</div><h2 id="reader-title">One thought<br>at a time.</h2>
+<p class="deck">Try this short field guide. Then open the glasses reader to navigate your own notes.</p>
+<p class="mini">For documents and photos, use the <a href="studio.html" style="text-decoration:underline">document reader</a> on your phone or computer.</p><a class="cta open" href="reader.html">Glasses reader</a></div>
+<div class="practice" role="group" aria-label="Reading card example"><div class="meter"><span>Night sky guide</span><span id="count">1 / 4</span></div>
+<p id="phrase" aria-live="polite">Look north and find the Big Dipper. Its seven bright stars form a bowl with a curved handle.</p>
+<div class="progress" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div><div class="cardNav"><button id="prev" disabled>Back</button><button id="next">Next</button></div></div>
+</div></section>
+<section id="glasses" class="glasses" aria-labelledby="band-title"><div class="wrap pair">
+<div><div class="eyebrow">Meta Neural Band · Web preview</div>
+<h2 id="band-title">Read with a pinch.</h2>
+<p class="deck">The <a href="reader.html" style="text-decoration:underline">glasses reader</a> is designed for directional gestures and pinch to select. Move the highlight to Next, Prev or Notes, then select. On a keyboard, use the arrow keys and Enter.</p>
+<ol><li>Pair your Meta Ray-Ban Display glasses with the Meta AI app. Web app testing requires Developer Mode.</li>
+<li>Open the link on your phone or scan the code. If the link doesn’t open, choose Devices, Display Glasses settings, App connections, Web apps, then Add a web app.</li>
+<li>Enter Cortex and the reader URL below. Start with the Night sky sample.</li></ol>
+<div class="actions"><a class="cta" href="fb-viewapp://web_app_deep_link?appName=Cortex&amp;appUrl=https%3A%2F%2Fscript-k1tty.github.io%2Fcortex-reader%2Freader.html">Add to glasses</a><button class="copy" id="copy">Copy reader URL</button></div>
+<a class="target" id="target" href="reader.html">https://script-k1tty.github.io/cortex-reader/reader.html</a><span role="status" id="copied"></span>
+<p class="caption">Early preview. We’ve tested keyboard navigation in a browser. The physical Neural Band and glasses still need verification. The web reader runs separately from the iPhone prototype.</p>
+</div>
+<figure><a href="fb-viewapp://web_app_deep_link?appName=Cortex&amp;appUrl=https%3A%2F%2Fscript-k1tty.github.io%2Fcortex-reader%2Freader.html" aria-label="Open Cortex in the Meta AI app"><img src="add.svg" width="248" height="248" alt="QR code to add the Cortex web reader in Meta AI"></a><figcaption>Scan with your paired phone</figcaption></figure>
+</div></section>
+<section class="questions" id="faq" aria-labelledby="faq-title"><div class="wrap">
+<div><h2 id="faq-title">Questions</h2><p class="deck">What’s ready and what comes next.</p></div>
+<div>
+<details><summary>Can I use Cortex on my glasses today?</summary><p>Open the free <a href="studio.html">document reader</a> on your phone or computer. Use the <a href="reader.html">glasses reader</a> to navigate short notes. Developers can try the <a href="#glasses">glasses setup</a> on a compatible device. The separate native iPhone app is still in development, with no public download yet.</p></details>
+<details><summary>Which AI models can I choose?</summary><p>The <a href="studio.html">document reader</a> prepares a prompt for ChatGPT, Claude, Gemini or your own assistant. Review it, then copy and paste it yourself. None of your text is sent to an AI automatically. The iPhone prototype includes settings for OpenAI, Claude and Gemini. Live requests still need verification. The plan is to let you use your own API key. Provider usage may cost extra.</p></details>
+<details><summary>What happens to my documents?</summary><p>PDF text extraction and English photo recognition happen in your browser. Save place stores a local copy of the text, search, display choices and position. Choose Forget to delete that copy, and Clear to remove the open text. The glasses reader is a separate preview with short notes. There is no automatic sync between devices. The separate iPhone prototype extracts text from PDFs and recognizes text locally. Before an optional AI request, you can review the selected excerpt, question and any prior exchange you’ve chosen to include. The provider would receive that text. The camera image stays on the phone.</p></details>
+<details><summary>Does it work with the Neural Band?</summary><p>The web reader supports the directional and selection events used by Meta Neural Band. Physical band input still needs testing. The iPhone video shows scripted navigation in a simulator.</p></details>
+<details><summary>What does it cost to join?</summary><p>The web reader, waitlist and planned beta are free. The <a href="https://tally.so/r/J1AbWK" target="_blank" rel="noopener noreferrer">waitlist form on Tally</a> lets you choose what you’re interested in and whether you’d like to test.</p></details>
+
+</div></div></section>
+<section id="join" class="end" aria-labelledby="join-title"><h2 id="join-title">What would you read?</h2><p>Tell us what you want to try on your glasses. Join the list for development updates and free testing opportunities.</p><a class="cta" href="https://tally.so/r/J1AbWK" target="_blank" rel="noopener noreferrer">Join the waitlist</a></section>
+</main>
+<footer><div class="wrap"><a class="logo" href="#top"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" aria-hidden="true">
+<rect aria-hidden="true" fill="#091418"/>
+<g fill="none" stroke-linecap="round" stroke-width="85">
+<path stroke="#6BF1CA" d="M739 282 A323 323 0 1 0 739 742"/>
+<path stroke="#DFFDF1" d="M613 396 A154 154 0 1 0 613 628"/>
+</g><circle cx="773" cy="512" r="58" fill="#6BF1CA"/></svg>
+Cortex</a><p>Cortex is independent of Meta and Ray-Ban. The glasses artwork is illustrative.</p><a class="back" href="#top">Back to top</a></div></footer>
+<script>
+const $=id=>document.getElementById(id), vid=document.querySelector('video'),player=$('player'),start=document.querySelector('.start'),chapters=[...document.querySelectorAll('.chapter')];
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('target').textContent);$('copied').textContent='  Copied.'}catch{const r=document.createRange();r.selectNodeContents($('target'));const ss=getSelection();ss.removeAllRanges();ss.addRange(r);$('copied').textContent='  Copy the selected address.'}};
+const texts=[$('phrase').textContent,'Find the two stars at the outer edge of the bowl, opposite the handle. These are the pointer stars.','Trace a line from the lower pointer through the upper one. Keep going about five times the distance between them.','The star near the end of that line is Polaris, the North Star. It marks the end of the Little Dipper’s handle.'];
+let pos=0;
+function show(i){pos=i;$('phrase').textContent=texts[i];$('count').textContent=(i+1)+' / '+texts.length;$('prev').disabled=!i;$('next').textContent=i===texts.length-1?'Restart':'Next';document.querySelectorAll('.progress i').forEach((v,n)=>v.classList.toggle('on',n<=i))}
+$('prev').onclick=()=>show(Math.max(0,pos-1));$('next').onclick=()=>show((pos+1)%texts.length);
+vid.controls=false;
+function launch(n){
+ player.scrollIntoView({block:'center'});
+ vid.controls=true;start.hidden=true;
+ vid.currentTime=n;
+ vid.play().catch(()=>{start.hidden=false});
+}
+start.onclick=()=>launch(vid.ended?0:vid.currentTime);
+$('watch').onclick=e=>{e.preventDefault();launch(0)};
+chapters.forEach(b=>b.onclick=()=>launch(Number(b.dataset.sec)));
+vid.ontimeupdate=()=>{const n=vid.currentTime>=12?2:vid.currentTime>=7.8?1:0;chapters.forEach((v,i)=>{if(n===i)v.setAttribute('aria-current','true');else v.removeAttribute('aria-current')})};
+vid.onended=()=>{start.hidden=false;vid.controls=false};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)vid.pause()});
+if('IntersectionObserver' in window)new IntersectionObserver(entries=>{if(!entries[0].isIntersecting&&!vid.paused)vid.pause()},{threshold:0}).observe(vid)
+</script>
+<!-- DM Sans license in font-license.txt -->
+</body></html>
